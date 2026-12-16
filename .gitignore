@@ -1,0 +1,6 @@
+target/
+
+# pqsig key material and outputs: never commit these
+*.sk
+*.pk
+*.sig
