@@ -53,7 +53,10 @@ fn main() {
     // Same trace height for every config so the comparison is like for like:
     // the default (both bounds, 512 rows), then the library-only minimum (128 rows).
     for log_h in [d.min_log_height(8), d.library_min_log_height(8)] {
-        let p = Params { log_trace_height: Some(log_h), ..d };
+        let p = Params {
+            log_trace_height: Some(log_h),
+            ..d
+        };
         bench::<Hiding<EF4>>(&p);
         bench::<Hiding<EF8>>(&p);
         bench::<NonHiding<EF4>>(&p);

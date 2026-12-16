@@ -10,6 +10,13 @@ pub const DOMAIN_TAG_KEY: u32 = 0x0053_4B31; // "SK1"
 /// Domain-separation tag for the message-digest sponge (capacity lane 0).
 pub const DOMAIN_TAG_MSG: u32 = 0x004D_5347; // "MSG"
 
+/// Domain-separation tags for the private note (capacity lane of each permutation).
+pub const DOMAIN_TAG_NOTE_CM: u32 = 0x004E_434D; // "NCM"
+pub const DOMAIN_TAG_NOTE_NF: u32 = 0x004E_4E46; // "NNF"
+
+/// Depth of the note Merkle tree: 2^8 = 256 notes.
+pub const NOTE_TREE_DEPTH: usize = 8;
+
 /// Field elements of salt per Merkle leaf in the hiding MMCS (4 x 31 bits = 124 bits).
 pub const SALT_ELEMS: usize = 4;
 
@@ -71,7 +78,12 @@ impl Params {
     /// `N >= 2 * (num_queries + ext_degree * opening_points)` with one opening point
     /// (the preimage AIR reads no next row, so the trace is opened at zeta only).
     pub fn library_min_log_height(&self, ext_degree: usize) -> usize {
-        log2_ceil(2 * (self.num_queries + ext_degree * OPENING_POINTS))
+        self.library_min_log_height_for(ext_degree, OPENING_POINTS)
+    }
+
+    /// As [`Self::library_min_log_height`], for an AIR opened at `points` points.
+    pub fn library_min_log_height_for(&self, ext_degree: usize, points: usize) -> usize {
+        log2_ceil(2 * (self.num_queries + ext_degree * points))
     }
 
     /// Smallest log trace height meeting the Haböck–Kindi bound
@@ -79,8 +91,13 @@ impl Params {
     /// random rows) and `d` = [`CONSTRAINT_DEGREE`], taken conservatively as the full
     /// constraint degree.
     pub fn hk_min_log_height(&self, ext_degree: usize) -> usize {
+        self.hk_min_log_height_for(ext_degree, OPENING_POINTS)
+    }
+
+    /// As [`Self::hk_min_log_height`], for an AIR opened at `points` points.
+    pub fn hk_min_log_height_for(&self, ext_degree: usize, points: usize) -> usize {
         let q = self.num_queries;
-        log2_ceil(2 * CONSTRAINT_DEGREE * (ext_degree * OPENING_POINTS + q) + q)
+        log2_ceil(2 * CONSTRAINT_DEGREE * (ext_degree * points + q) + q)
     }
 
     /// Default trace height: the stricter of the library check and the Haböck–Kindi bound.

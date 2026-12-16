@@ -4,3 +4,9 @@ target/
 *.sk
 *.pk
 *.sig
+
+# private notes demo: secrets, proofs and local state
+*.note
+*.proof
+tree.txt
+nullifiers.txt

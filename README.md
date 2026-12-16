@@ -28,6 +28,32 @@ pqsig verify alice.pk -f doc.txt doc.sig
 - Signing is randomized: two signatures of the same message differ, and both verify.
 - Keys and signing randomness come from the OS RNG.
 
+## Private notes (Tornado-style)
+
+One tree of up to 256 notes (`tree.txt`) and one spent list (`nullifiers.txt`), both in the
+current folder.
+
+```sh
+pqsig note new alice                       # alice.note: the secret that lets you spend it
+pqsig note deposit alice.note              # add its commitment to tree.txt
+pqsig note spend alice.note 0xRecipient -o a.proof
+pqsig note redeem a.proof 0xRecipient      # REDEEMED, nullifier recorded
+pqsig note redeem a.proof 0xRecipient      # DOUBLE SPEND
+pqsig note redeem a.proof 0xMallory        # INVALID: the proof is bound to its recipient
+```
+
+The spend proof shows "I own one of the commitments in this tree, and this is its nullifier"
+without revealing which commitment.
+
+- The nullifier is the same every time a given note is spent, which is how a double spend is
+  caught.
+- The nullifier is unlinkable to the commitment without the note secret.
+- Depositing another note changes the root. A spend proof made before that deposit then no
+  longer verifies, because there is one tree and no root history. Spend again to get a fresh
+  proof.
+
+See `src/note.rs` for the circuit layout.
+
 ## As a library
 
 ```rust
@@ -79,10 +105,22 @@ A separate experiment attacked proofs with linear algebra over everything they r
 
 The attack ignores the quotient openings, so this is evidence, not a proof of zero knowledge.
 
+## Compared with Groth16 on BN254
+
+`bn254-baseline/` implements both statements in arkworks Groth16 and benchmarks them side by
+side (`cd bn254-baseline && cargo bench`). On 16 threads:
+
+| | proof | prove | verify | setup |
+|---|---|---|---|---|
+| Signature: STARK / Groth16 | 114 KB / 128 B | 61 / 15 ms | 13 / 1.5 ms | none / trusted, per circuit |
+| Note spend: STARK / Groth16 | 114 KB / 128 B | 63 / 87 ms | 17 / 1.8 ms | none / trusted, per circuit |
+
+Details and caveats are in `bn254-baseline/README.md`.
+
 ## Development
 
 ```sh
-cargo test     # 16 tests: round trips, negative cases, Fiat–Shamir binding, AIR vs native Poseidon2
+cargo test     # 24 tests: signatures (round trips, tampering, Fiat–Shamir binding) and notes
 cargo bench    # signature size and sign/verify time per configuration
 ```
 

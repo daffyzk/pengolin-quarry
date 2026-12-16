@@ -1,4 +1,7 @@
-#![allow(deprecated, reason = "p3-poseidon2-air column structs are deprecated upstream")]
+#![allow(
+    deprecated,
+    reason = "p3-poseidon2-air column structs are deprecated upstream"
+)]
 
 //! Stage 1: keygen / sign / verify, negative tests and Fiat-Shamir message binding.
 
@@ -59,7 +62,10 @@ fn air_matches_native_permutation() {
     let trace = air.generate_trace(&sk.0, 3, 0);
     let row0: Vec<_> = trace.row(0).unwrap().into_iter().collect();
     let cols: &P2Cols<_> = std::borrow::Borrow::borrow(&row0[..]);
-    assert_eq!(cols.ending_full_rounds[HALF_FULL_ROUNDS - 1].post[..PK_LEN], pk.0);
+    assert_eq!(
+        cols.ending_full_rounds[HALF_FULL_ROUNDS - 1].post[..PK_LEN],
+        pk.0
+    );
     assert_eq!(cols.inputs[..8], sk.0);
 }
 
@@ -134,7 +140,10 @@ mod negative {
     #[test]
     fn wrong_params() {
         let (p, pk, sig) = setup();
-        let q = Params { num_queries: p.num_queries + 1, ..p };
+        let q = Params {
+            num_queries: p.num_queries + 1,
+            ..p
+        };
         assert!(verify_with::<Hiding<EF4>>(&q, &pk, MSG, &sig).is_err());
     }
 }

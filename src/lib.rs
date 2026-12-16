@@ -10,6 +10,7 @@
 
 pub mod air;
 pub mod config;
+pub mod note;
 pub mod params;
 pub mod recording;
 
@@ -135,11 +136,8 @@ pub trait ProofMode {
 
     /// Verify a serialized proof with a recording challenger and return every challenge drawn
     /// (used to test Fiat-Shamir message binding).
-    fn verify_recording(
-        params: &Params,
-        public: &[Val],
-        bytes: &[u8],
-    ) -> Result<Vec<Event>, Error>;
+    fn verify_recording(params: &Params, public: &[Val], bytes: &[u8])
+    -> Result<Vec<Event>, Error>;
 
     fn encode(proof: &Self::Proof) -> Vec<u8> {
         postcard::to_allocvec(proof).expect("proof serialization cannot fail")
@@ -190,11 +188,7 @@ macro_rules! impl_mode {
                     .map_err(|e| Error::Prove(format!("{e:?}")))
             }
 
-            fn verify(
-                params: &Params,
-                public: &[Val],
-                proof: &Self::Proof,
-            ) -> Result<(), Error> {
+            fn verify(params: &Params, public: &[Val], proof: &Self::Proof) -> Result<(), Error> {
                 let pcs = {
                     let $p2 = params;
                     $verifier_pcs
@@ -222,7 +216,6 @@ macro_rules! impl_mode {
                     .map_err(|e| Error::Verify(format!("{e:?}")))?;
                 Ok(log.events())
             }
-
         }
     };
 }
