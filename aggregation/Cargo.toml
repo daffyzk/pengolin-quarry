@@ -1,0 +1,44 @@
+[package]
+name = "aggregation"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Recursive aggregation of pengolin-quarry signature proofs (Plonky3-recursion) vs Groth16 batch/recursive verification."
+license-file = "../LICENSE"
+
+[dependencies]
+# Plonky3-recursion is not on crates.io at a matching version; it builds against the
+# Plonky3 0.9.0-rc.2 release, so this crate uses rc.2 instead of the git pin of the parent.
+p3-recursion = { git = "https://github.com/Plonky3/Plonky3-recursion.git", rev = "3a69ba61f713c8400b14eb3d8f0e52caa13512c7", features = ["parallel"] }
+p3-circuit-prover = { git = "https://github.com/Plonky3/Plonky3-recursion.git", rev = "3a69ba61f713c8400b14eb3d8f0e52caa13512c7", features = ["parallel"] }
+p3-air = "=0.9.0-rc.2"
+p3-field = "=0.9.0-rc.2"
+p3-koala-bear = "=0.9.0-rc.2"
+p3-matrix = "=0.9.0-rc.2"
+p3-poseidon2-air = "=0.9.0-rc.2"
+p3-uni-stark = "=0.9.0-rc.2"
+p3-symmetric = "=0.9.0-rc.2"
+p3-maybe-rayon = { version = "=0.9.0-rc.2", features = ["parallel"] }
+rand = { version = "0.10.1", features = ["std", "std_rng", "sys_rng"] }
+postcard = { version = "1.1", features = ["alloc"] }
+
+# Groth16 side. BN254 for batch verification (reusing the baseline circuit); BLS12-377
+# inside BW6-761 for real recursion (BN254 has no pairing-friendly partner curve).
+bn254-baseline = { path = "../bn254-baseline" }
+ark-bn254 = "0.6.0"
+ark-bls12-377 = { version = "0.6.0", features = ["curve", "r1cs"] }
+ark-bw6-761 = "0.6.0"
+ark-crypto-primitives = { version = "0.6.1", features = ["sponge", "constraints", "snark"] }
+ark-ec = { version = "0.6.0", features = ["parallel"] }
+ark-ff = { version = "0.6.0", features = ["parallel"] }
+ark-groth16 = { version = "0.6.0", features = ["r1cs", "parallel"] }
+ark-r1cs-std = { version = "0.6.0", features = ["parallel"] }
+ark-relations = "0.6.0"
+ark-serialize = "0.6.0"
+ark-snark = "0.6.0"
+ark-std = { version = "0.6.0", features = ["parallel"] }
+
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 3

@@ -117,6 +117,22 @@ side (`cd bn254-baseline && cargo bench`). On 16 threads:
 
 Details and caveats are in `bn254-baseline/README.md`.
 
+## Aggregating signatures (recursion test)
+
+`aggregation/` folds 10 hiding signatures into one recursive STARK proof with
+[Plonky3-recursion](https://github.com/Plonky3/Plonky3-recursion), and runs the same test on
+Groth16 (BN254 batch verification, and BLS12-377 inside BW6-761 recursion). On 16 threads:
+
+| 10 signatures | STARK | Groth16 recursive |
+|---|---|---|
+| Separately | 1.11 MB, verify 48 ms | 1.9 KB |
+| Aggregated | 1 proof, 445 KB, verify 13 ms | 1 proof, 288 B, verify 15 ms |
+| Aggregation cost | 19.8 s, no setup | 34 s + trusted setup fixed to N = 10 |
+| Post-quantum | yes | no |
+
+The root binds every `(pk, msg)`: change one message and it fails. Details are in
+`aggregation/README.md`.
+
 ## Development
 
 ```sh
